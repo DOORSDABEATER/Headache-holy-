@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import dev.doorsdabeater.axiomobile.network.BuilderRequest;
 import net.minecraft.network.chat.Component;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 public final class AxiomobileClient implements ClientModInitializer {
     public static final InputRouter INPUT = new InputRouter();
