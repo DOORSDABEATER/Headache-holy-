@@ -1,6 +1,8 @@
 package dev.doorsdabeater.axiomobile.client;
 
 import java.io.IOException;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import java.util.logging.Logger;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -33,6 +35,34 @@ public final class AxiomobileClient implements ClientModInitializer {
                 ctx.getSource().sendFeedback(Component.literal("Input: " + INPUT.mode()));
                 return 1;
             }));
+            var selection = literal("selection");
+            for (boolean first : new boolean[]{true, false}) {
+                selection.then(literal(first ? "pos1" : "pos2")
+                    .then(argument("x", IntegerArgumentType.integer())
+                    .then(argument("y", IntegerArgumentType.integer())
+                    .then(argument("z", IntegerArgumentType.integer())
+                    .executes(ctx -> {
+                        var point = new SelectionBounds.Point(
+                            IntegerArgumentType.getInteger(ctx, "x"),
+                            IntegerArgumentType.getInteger(ctx, "y"),
+                            IntegerArgumentType.getInteger(ctx, "z"));
+                        if (first) SELECTION.setFirst(point); else SELECTION.setSecond(point);
+                        ctx.getSource().sendFeedback(Component.literal("Selection point: " + point));
+                        return 1;
+                    })))));
+            }
+            selection.then(literal("clear").executes(ctx -> {
+                SELECTION.clear();
+                ctx.getSource().sendFeedback(Component.literal("Selection cleared"));
+                return 1;
+            }));
+            selection.then(literal("info").executes(ctx -> {
+                var bounds = SELECTION.bounds();
+                ctx.getSource().sendFeedback(Component.literal(bounds == null
+                    ? "Selection incomplete" : bounds + " | blocks: " + bounds.volume()));
+                return 1;
+            }));
+            root.then(selection);
             dispatcher.register(root);
         });
         try {
