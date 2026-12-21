@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "axiomobile",
+  "version": "1.0.0",
+  "name": "Axiomobile",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.doorsdabeater.axiomobile.Axiomobile"
+    ],
+    "client": [
+      "dev.doorsdabeater.axiomobile.client.AxiomobileClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
