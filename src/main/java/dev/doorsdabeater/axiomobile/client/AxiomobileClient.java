@@ -13,6 +13,7 @@ public final class AxiomobileClient implements ClientModInitializer {
     public static final InputRouter INPUT = new InputRouter();
     public static final ClientPreferences PREFERENCES = new ClientPreferences();
     public static final BuilderSettings SETTINGS = new BuilderSettings();
+    public static final SelectionBounds SELECTION = new SelectionBounds();
 
     @Override
     public void onInitializeClient() {
