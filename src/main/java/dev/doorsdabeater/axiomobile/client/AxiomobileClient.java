@@ -3,6 +3,11 @@ package dev.doorsdabeater.axiomobile.client;
 import java.io.IOException;
 import java.util.logging.Logger;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import dev.doorsdabeater.axiomobile.network.BuilderRequest;
+import net.minecraft.network.chat.Component;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class AxiomobileClient implements ClientModInitializer {
     public static final InputRouter INPUT = new InputRouter();
@@ -11,11 +16,35 @@ public final class AxiomobileClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            var root = literal("axiomobile");
+            for (InputRouter.Mode mode : InputRouter.Mode.values()) {
+                root.then(literal(mode.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> {
+                    INPUT.setMode(mode);
+                    try { saveInputMode(); } catch (IOException e) { return 0; }
+                    ctx.getSource().sendFeedback(Component.literal("Input: " + INPUT.mode()));
+                    return 1;
+                }));
+            }
+            root.then(literal("auto").executes(ctx -> {
+                INPUT.useAutomatic();
+                try { saveInputMode(); } catch (IOException e) { return 0; }
+                ctx.getSource().sendFeedback(Component.literal("Input: " + INPUT.mode()));
+                return 1;
+            }));
+            dispatcher.register(root);
+        });
         try {
             PREFERENCES.load(INPUT);
         } catch (IOException e) {
             Logger.getLogger("axiomobile").warning("Could not load preferences: " + e.getMessage());
         }
+    }
+
+    public static boolean requestFlightSpeed(float multiplier) {
+        if (!Float.isFinite(multiplier) || !ClientPlayNetworking.canSend(BuilderRequest.TYPE)) return false;
+        ClientPlayNetworking.send(new BuilderRequest(0, Math.max(0.1f, Math.min(10f, multiplier))));
+        return true;
     }
 
     public static void saveInputMode() throws IOException {
