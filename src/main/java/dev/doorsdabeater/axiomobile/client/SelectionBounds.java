@@ -16,8 +16,7 @@ public final class SelectionBounds {
     private Point second;
     public void setFirst(Point point) { first = point; second = null; }
     public void setSecond(Point point) {
-        if (first == null) first = point;
-        else second = point;
+        second = point;
     }
     public Point first() { return first; }
     public Point second() { return second; }
